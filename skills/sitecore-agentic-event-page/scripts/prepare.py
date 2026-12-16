@@ -81,13 +81,13 @@ def prepare_schedule(data):
 
     start = event_instant(data.get('start'), zone, 'start')
     end = event_instant(data.get('end'), zone, 'end')
-    start_utc = start.astimezone(dt.timezone.utc)
-    end_utc = end.astimezone(dt.timezone.utc)
-    if end_utc <= start_utc:
+    if end.timestamp() <= start.timestamp():
         raise ValueError('end must be after start')
+
+    # The event component displays the clock time in the Sitecore field as written.
     return start, {
-        'EventStartDateTime': start_utc.strftime('%Y%m%dT%H%M%SZ'),
-        'EventEndDateTime': end_utc.strftime('%Y%m%dT%H%M%SZ'),
+        'EventStartDateTime': start.strftime('%Y%m%dT%H%M%SZ'),
+        'EventEndDateTime': end.strftime('%Y%m%dT%H%M%SZ'),
     }
 
 
@@ -221,7 +221,7 @@ def main():
         sys.stderr.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('handoff', type=Path)
-    parser.add_argument('--schedule-only', action='store_true', help='Output UTC date fields for an existing event')
+    parser.add_argument('--schedule-only', action='store_true', help='Output event-local date fields for an existing event')
     args = parser.parse_args()
     try:
         output = prepare(json.loads(args.handoff.read_text(encoding='utf-8-sig')),
